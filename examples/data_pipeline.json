@@ -1,0 +1,71 @@
+
+
+{
+  "name": "Data Processing Pipeline",
+  "description": "Data processing pipeline",
+  "version": "1.0.0",
+  "execution_mode": "sequential",
+  "timeout": 300,
+  "tasks": {
+    "data_extraction": {
+      "type": "api",
+      "description": "Extract data from external source",
+      "url": "http://jsonplaceholder.typicode.com/users",
+      "method": "GET",
+      "timeout": 30,
+      "retry_count": 2,
+      "retry_delay": 1.0,
+      "response_mapping": {
+        "users": "."
+      }
+    },
+    "data_cleaning": {
+      "type": "python",
+      "description": "Clean and normalize extracted data",
+      "dependencies": ["data_extraction"],
+      "timeout": 60,
+      "code": "def execute(inputs):\n    users = inputs.get('users', [])\n    cleaned_users = []\n    \n    for user in users:\n        if isinstance(user, dict):\n            cleaned_user = {\n                'id': user.get('id'),\n                'name': user.get('name', '').strip(),\n                'email': user.get('email', '').lower(),\n                'company': user.get('company', {}).get('name', '') if user.get('company') else ''\n            }\n            if cleaned_user['name'] and cleaned_user['email']:\n                cleaned_users.append(cleaned_user)\n    \n    return {\n        'cleaned_users': cleaned_users,\n        'original_count': len(users),\n        'cleaned_count': len(cleaned_users)\n    }",
+      "input_mapping": {
+        "users": "data_extraction"
+      }
+    },
+    "data_validation": {
+      "type": "python",
+      "description": "Validate cleaned data",
+      "dependencies": ["data_cleaning"],
+      "code": "import re\n\ndef execute(inputs):\n    users = inputs.get('cleaned_users', [])\n    valid_users = []\n    invalid_users = []\n    \n    email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'\n    \n    for user in users:\n        if re.match(email_pattern, user.get('email', '')):\n            valid_users.append(user)\n        else:\n            invalid_users.append(user)\n    \n    return {\n        'valid_users': valid_users,\n        'invalid_users': invalid_users,\n        'validation_rate': len(valid_users) / len(users) if users else 0\n    }",
+      "input_mapping": {
+        "cleaned_users": "data_cleaning"
+      }
+    },
+    "data_enrichment": {
+      "type": "llm",
+      "description": "Enrich user data with AI insights",
+      "dependencies": ["data_validation"],
+      "provider": "mock",
+      "prompt_template": "Based on the following user data, provide insights about user engagement potential:\n\nUser Count: {user_count}\nCompanies Represented: {companies}\nValidation Rate: {validation_rate}\n\nProvide a brief analysis of data quality and user engagement potential:",
+      "input_mapping": {
+        "user_count": "data_validation",
+        "companies": "data_validation",
+        "validation_rate": "data_validation"
+      },
+      "max_tokens": 300,
+      "temperature": 0.5
+    },
+    "report_generation": {
+      "type": "python",
+      "description": "Generate final data processing report",
+      "dependencies": ["data_enrichment"],
+      "code": "from datetime import datetime\n\ndef execute(inputs):\n    validation_data = inputs.get('data_validation', {})\n    cleaning_data = inputs.get('data_cleaning', {})\n    ai_insights = inputs.get('data_enrichment', '')\n    \n    report = {\n        'timestamp': datetime.now().isoformat(),\n        'summary': {\n            'original_records': cleaning_data.get('original_count', 0),\n            'cleaned_records': cleaning_data.get('cleaned_count', 0),\n            'valid_records': len(validation_data.get('valid_users', [])),\n            'invalid_records': len(validation_data.get('invalid_users', [])),\n            'validation_rate': validation_data.get('validation_rate', 0)\n        },\n        'ai_insights': ai_insights,\n        'status': 'completed'\n    }\n    \n    return report",
+      "input_mapping": {
+        "data_validation": "data_validation",
+        "data_cleaning": "data_cleaning",
+        "data_enrichment": "data_enrichment"
+      }
+    }
+  }
+}
+
+
+
+

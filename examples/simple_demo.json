@@ -1,0 +1,30 @@
+{
+    "name": "Simple Demo Pipeline",
+    "description": "A basic pipeline for demonstration",
+    "version": "1.0.0",
+    "execution_mode": "sequential",
+    "tasks": {
+        "data_processing": {
+            "type": "python",
+            "description": "Process input data",
+            "code": "def execute(inputs):\n    data = inputs.get('raw_data', [])\n    processed = [x * 2 for x in data if isinstance(x, (int, float))]\n    return {'processed_data': processed, 'count': len(processed), 'message': 'Data processed successfully'}",
+            "required_inputs": ["raw_data"]
+        },
+        "api_call": {
+            "type": "python",
+            "description": "Simulate an API call",
+            "dependencies": ["data_processing"],
+            "code": "def execute(inputs):\n    # Simulate API response\n    import time\n    time.sleep(0.1)  # Simulate network delay\n    return {\n        'origin': '192.168.1.1',\n        'url': 'http://example.com/api',\n        'status': 'success',\n        'timestamp': str(__import__('datetime').datetime.now())\n    }"
+        },
+        "content_analysis": {
+            "type": "llm",
+            "description": "Analyze the results",
+            "dependencies": ["api_call"],
+            "provider": "mock",
+            "prompt_template": "Analyze the following data processing results:\nData processing: {data_processing}\nAPI call: {api_call}\n\nProvide a brief summary:",
+            "max_tokens": 150,
+            "temperature": 0.7
+        }
+    }
+}
+

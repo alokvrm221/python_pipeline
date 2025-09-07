@@ -1,0 +1,50 @@
+
+{
+  "name": "Parallel Processing Pipeline",
+  "description": "Pipeline parallel task execution",
+  "version": "1.0.0",
+  "execution_mode": "parallel",
+  "tasks": {
+    "input_validation": {
+      "type": "python",
+      "description": "Validate input data",
+      "code": "def execute(inputs):\n    text = inputs.get('text', '')\n    numbers = inputs.get('numbers', [])\n    return {\n        'text_length': len(text),\n        'number_count': len(numbers),\n        'valid': len(text) > 0 and len(numbers) > 0\n    }",
+      "required_inputs": ["text", "numbers"]
+    },
+    "text_processing": {
+      "type": "python",
+      "description": "Process text data",
+      "dependencies": ["input_validation"],
+      "code": "def execute(inputs):\n    text = inputs.get('text', '')\n    words = text.split()\n    return {\n        'word_count': len(words),\n        'unique_words': len(set(words)),\n        'avg_word_length': sum(len(w) for w in words) / len(words) if words else 0\n    }",
+      "required_inputs": ["text"]
+    },
+    "number_processing": {
+      "type": "python",
+      "description": "Process numerical data",
+      "dependencies": ["input_validation"],
+      "code": "def execute(inputs):\n    numbers = inputs.get('numbers', [])\n    if not numbers:\n        return {'error': 'No numbers provided'}\n    return {\n        'sum': sum(numbers),\n        'average': sum(numbers) / len(numbers),\n        'min': min(numbers),\n        'max': max(numbers)\n    }",
+      "required_inputs": ["numbers"]
+    },
+    "sentiment_analysis": {
+      "type": "llm",
+      "description": "Analyze text sentiment",
+      "dependencies": ["text_processing"],
+      "provider": "mock",
+      "prompt_template": "Analyze the sentiment of this text and provide a score from -1 (negative) to 1 (positive):\n\n{text}\n\nSentiment analysis:",
+      "required_inputs": ["text"],
+      "response_format": "text"
+    },
+    "external_validation": {
+      "type": "python",
+      "description": "Simulate external validation service",
+      "dependencies": ["number_processing"],
+      "code": "def execute(inputs):\n    # Simulate external validation\n    import time\n    time.sleep(0.1)  # Simulate network delay\n    number_stats = inputs.get('number_processing', {})\n    return {\n        'validation_result': 'passed',\n        'validated_sum': number_stats.get('sum', 0),\n        'validation_timestamp': str(__import__('datetime').datetime.now())\n    }"
+    },
+    "final_summary": {
+      "type": "python",
+      "description": "Generate final summary",
+      "dependencies": ["sentiment_analysis", "external_validation"],
+      "code": "def execute(inputs):\n    text_stats = inputs.get('text_processing', {})\n    number_stats = inputs.get('number_processing', {})\n    sentiment = inputs.get('sentiment_analysis', '')\n    validation = inputs.get('external_validation', {})\n    \n    summary = {\n        'text_analysis': text_stats,\n        'number_analysis': number_stats,\n        'sentiment': sentiment,\n        'validation': validation,\n        'processing_complete': True\n    }\n    \n    return summary"
+    }
+  }
+}

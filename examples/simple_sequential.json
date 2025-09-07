@@ -1,0 +1,41 @@
+
+
+{
+    "name": "Simple Sequential Pipeline",
+    "description": "A basic sequential pipeline demonstrating all three task types",
+    "version": "1.0.0",
+    "execution_mode": "sequential",
+    "tasks": {
+        "data_preparation": {
+            "type": "python",
+            "description": "Prepare and validate input data",
+            "code": "def execute(inputs):\n    data = inputs.get('raw_data', [])\n    processed = [x * 2 for x in data if isinstance(x, (int, float))]\n    return {'processed_data': processed, 'count': len(processed)}",
+            "required_inputs": ["raw_data"]
+        },
+        "external_enrichment": {
+            "type": "api",
+            "description": "Enrich data with external API call",
+            "dependencies": ["data_preparation"],
+            "url": "http://jsonplaceholder.typicode.com/posts/1",
+            "method": "GET",
+            "response_mapping": {
+                "title": "title",
+                "body": "body"
+            }
+        },
+        "content_analysis": {
+            "type": "llm",
+            "description": "Analyze content using LLM",
+            "dependencies": ["external_enrichment"],
+            "provider": "mock",
+            "prompt_template": "Analyze the following content and provide insights:\nTitle: {title}\nBody: {body}\n\nProvide a brief analysis:",
+            "inputs": {
+                "title": "Sample Title",
+                "body": "Sample content for analysis"
+            },
+            "max_tokens": 200,
+            "temperature": 0.7
+        }
+    }
+}
+
