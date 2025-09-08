@@ -14,18 +14,13 @@ The `demo.py`script inside examples folder  runs **5 comprehensive demonstration
 - **Input**: Text and numbers for simultaneous processing
 - **Shows**: Performance benefits of parallel execution
 
-### 3.  Data Pipeline (API Integration)
-- **File**: `data_pipeline.json` 
-- **Tests**: External API calls and data enrichment
-- **Features**: HTTP requests, response mapping
-- **Shows**: Real-world API integration patterns
 
-### 4.  Synchronous Execution
+### 3.  Synchronous Execution
 - **Tests**: Sync wrapper functionality
 - **Features**: Non-async context execution
 - **Shows**: How to use the system in sync environments
 
-### 5.  Configuration Validation
+### 4.  Configuration Validation
 - **Tests**: Schema validation and error detection
 - **Features**: Config validation, error reporting
 - **Shows**: Robust configuration handling
