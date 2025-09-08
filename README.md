@@ -1,4 +1,4 @@
-The `demo.py` script runs **5 comprehensive demonstrations** that showcase all major features of the pipeline system:
+The `demo.py`script inside examples folder  runs **5 comprehensive demonstrations** that showcase all major features of the pipeline system:
 
 ### 1.  Simple Sequential Pipeline
 - **File**: `simple_demo.json`
